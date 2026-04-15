@@ -1,1 +1,193 @@
-console.log('app loaded');
+import { MENU, CATEGORIES, getByCategory } from './menu.js';
+import { addItem, getCount, getTotal, getItems, isEmpty, clearCart, subscribe as cartSubscribe } from './cart.js';
+import { submitOrder } from './orders.js';
+
+// ── Open/Closed status ──────────────────────────────
+function isOpen() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes();
+  const mins = h * 60 + m;
+  return mins >= 7 * 60 + 30 && mins < 18 * 60; // 7:30–18:00, all days
+}
+
+function updateOpenStatus() {
+  const el = document.getElementById('navStatus');
+  if (isOpen()) {
+    el.textContent = 'Open Now';
+    el.className = 'nav-status';
+  } else {
+    el.textContent = 'Closed';
+    el.className = 'nav-status closed';
+  }
+}
+
+// ── Category tabs ────────────────────────────────────
+let activeCategory = 'kotas';
+
+function renderTabs() {
+  const container = document.getElementById('categoryTabs');
+  container.innerHTML = CATEGORIES.map(cat => `
+    <button class="tab ${cat.id === activeCategory ? 'active' : ''}"
+            onclick="setCategory('${cat.id}')">
+      ${cat.label}
+    </button>
+  `).join('');
+}
+
+window.setCategory = function(catId) {
+  activeCategory = catId;
+  renderTabs();
+  renderMenu();
+};
+
+// ── Menu render ──────────────────────────────────────
+function renderMenu() {
+  const items = getByCategory(activeCategory);
+  const featured = items.filter(i => i.featured);
+  const list = items.filter(i => !i.featured);
+
+  document.getElementById('sectionCount').textContent =
+    `${items.length} item${items.length !== 1 ? 's' : ''}`;
+
+  const featuredEl = document.getElementById('featuredScroll');
+  const dividerEl  = document.getElementById('menuDivider');
+  const listEl     = document.getElementById('listItems');
+
+  if (featured.length > 0) {
+    featuredEl.style.display = 'flex';
+    featuredEl.innerHTML = featured.map(item => `
+      <div class="featured-card">
+        <div class="card-img">
+          ${item.image
+            ? `<img src="/assets/food/${item.image}" alt="${item.name}" loading="lazy"
+                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+            : ''}
+          <div class="card-img-fallback"
+               style="display:${item.image ? 'none' : 'flex'};
+                      background:linear-gradient(135deg,#d4890a,#a0522d)">
+            ${item.emoji}
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">${item.name}</div>
+          <div class="card-desc">${item.desc}</div>
+          <div class="card-footer">
+            <div class="card-price"><small>R</small>${item.price}</div>
+            <button class="add-btn" onclick="handleAdd('${item.id}')">+</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    featuredEl.style.display = 'none';
+  }
+
+  if (list.length > 0) {
+    dividerEl.style.display = featured.length > 0 ? 'block' : 'none';
+    listEl.innerHTML = list.map(item => `
+      <div class="list-item">
+        <div class="list-thumb"
+             style="background:${thumbBg(item.category)}">
+          ${item.image
+            ? `<img src="/assets/food/${item.image}" alt="${item.name}" loading="lazy"
+                   onerror="this.style.display='none'">`
+            : item.emoji}
+        </div>
+        <div class="list-info">
+          <div class="list-name">${item.name}</div>
+          <div class="list-desc">${item.desc}</div>
+        </div>
+        <div class="list-right">
+          <div class="list-price"><small>R</small>${item.price}</div>
+          <button class="list-add" onclick="handleAdd('${item.id}')">+</button>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    dividerEl.style.display = 'none';
+    listEl.innerHTML = '';
+  }
+}
+
+function thumbBg(category) {
+  return {
+    kotas:    'linear-gradient(135deg,#d4890a,#a0522d)',
+    magwinya: 'linear-gradient(135deg,#8B4513,#D2691E)',
+    chips:    'linear-gradient(135deg,#F4C430,#DAA520)',
+    drinks:   'linear-gradient(135deg,#1565C0,#0D47A1)'
+  }[category] || '#eee';
+}
+
+// ── Cart UI ──────────────────────────────────────────
+function updateCartUI({ count, total }) {
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('stripCount').textContent = count;
+  document.getElementById('stripTotal').textContent = total;
+  const strip = document.getElementById('orderStrip');
+  strip.style.display = count > 0 ? 'flex' : 'none';
+}
+
+window.handleAdd = function(itemId) {
+  const item = MENU.find(i => i.id === itemId);
+  if (item) addItem(item);
+};
+
+// ── Bottom sheet ─────────────────────────────────────
+function openSheet() {
+  const items = getItems();
+  const total = getTotal();
+
+  const lines = items.map(e =>
+    `<div>${e.qty}× ${e.item.name} — R${e.item.price * e.qty}</div>`
+  ).join('');
+
+  document.getElementById('sheetSummary').innerHTML =
+    lines + `<div class="summary-total">Total: R${total}.00</div>`;
+
+  document.getElementById('sheetOverlay').classList.add('open');
+  document.getElementById('bottomSheet').classList.add('open');
+  document.getElementById('customerName').focus();
+}
+
+window.closeSheet = function() {
+  document.getElementById('sheetOverlay').classList.remove('open');
+  document.getElementById('bottomSheet').classList.remove('open');
+};
+
+document.getElementById('waBtn').addEventListener('click', openSheet);
+
+document.getElementById('confirmBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('confirmBtn');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
+  try {
+    const { whatsappUrl } = await submitOrder({
+      items: getItems(),
+      total: getTotal(),
+      customerName: document.getElementById('customerName').value,
+      note: document.getElementById('orderNote').value
+    });
+
+    clearCart();
+    window.closeSheet();
+    document.getElementById('customerName').value = '';
+    document.getElementById('orderNote').value = '';
+
+    window.open(whatsappUrl, '_blank');
+  } catch (err) {
+    console.error('Order failed:', err);
+    alert('Could not send order. Please try calling us on 060 587 2336.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Confirm & Send via WhatsApp';
+  }
+});
+
+// ── Boot ─────────────────────────────────────────────
+updateOpenStatus();
+setInterval(updateOpenStatus, 60_000);
+cartSubscribe(updateCartUI);
+renderTabs();
+renderMenu();
