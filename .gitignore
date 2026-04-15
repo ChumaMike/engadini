@@ -1,0 +1,12 @@
+# Raw source images (copied to assets/ — originals stay local only)
+/2023-09-23*.jpg
+/image.png
+/image2.png
+/logo (make it clean).png
+
+# Dependencies
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
