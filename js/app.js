@@ -91,8 +91,9 @@ function renderMenu() {
              style="background:${thumbBg(item.category)}">
           ${item.image
             ? `<img src="/assets/food/${item.image}" alt="${item.name}" loading="lazy"
-                   onerror="this.style.display='none'">`
-            : item.emoji}
+                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+               <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:26px">${item.emoji}</span>`
+            : `<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:26px">${item.emoji}</span>`}
         </div>
         <div class="list-info">
           <div class="list-name">${item.name}</div>
