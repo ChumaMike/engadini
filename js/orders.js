@@ -19,13 +19,12 @@ async function getNextOrderNumber() {
 }
 
 export async function submitOrder({ items, total, customerName, note }) {
-  const orderNum = await getNextOrderNumber();
   const timestamp = Date.now();
   const id = `${timestamp}`;
 
   const order = {
     id,
-    orderNum,
+    orderNum: 1,
     customer: customerName.trim() || 'Walk-in',
     items: items.map(e => ({
       name: e.item.name,
@@ -38,8 +37,14 @@ export async function submitOrder({ items, total, customerName, note }) {
     createdAt: timestamp
   };
 
-  // Write to Firebase
-  await set(ref(db, `orders/${id}`), order);
+  // Write to Firebase (best-effort — WhatsApp still opens if this fails)
+  try {
+    const orderNum = await getNextOrderNumber();
+    order.orderNum = orderNum;
+    await set(ref(db, `orders/${id}`), order);
+  } catch (e) {
+    console.warn('Firebase write failed (kitchen sync unavailable):', e.message);
+  }
 
   // Build WhatsApp message
   const lines = items.map(e =>
