@@ -1,0 +1,24 @@
+{
+  "name": "Engadini",
+  "short_name": "Engadini",
+  "description": "Real kotas. Real flavour. Dube, Soweto.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#BF360C",
+  "theme_color": "#BF360C",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
