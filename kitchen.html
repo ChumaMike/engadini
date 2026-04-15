@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Engadini — Kitchen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/kitchen.css">
+</head>
+<body>
+
+  <!-- PIN overlay -->
+  <div class="pin-overlay" id="pinOverlay">
+    <div class="pin-box">
+      <div class="pin-logo">Engadini</div>
+      <div class="pin-label">Kitchen Access</div>
+      <div class="pin-dots" id="pinDots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="pin-pad">
+        <button onclick="pinPress('1')">1</button>
+        <button onclick="pinPress('2')">2</button>
+        <button onclick="pinPress('3')">3</button>
+        <button onclick="pinPress('4')">4</button>
+        <button onclick="pinPress('5')">5</button>
+        <button onclick="pinPress('6')">6</button>
+        <button onclick="pinPress('7')">7</button>
+        <button onclick="pinPress('8')">8</button>
+        <button onclick="pinPress('9')">9</button>
+        <button onclick="pinPress('back')" class="pin-back">⌫</button>
+        <button onclick="pinPress('0')">0</button>
+        <button onclick="pinPress('enter')" class="pin-enter">↵</button>
+      </div>
+      <div class="pin-error" id="pinError"></div>
+    </div>
+  </div>
+
+  <!-- Kitchen board -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">Engadini</div>
+      <div class="topbar-label">Kitchen Screen</div>
+    </div>
+    <div class="topbar-time" id="topbarTime">--:--</div>
+    <div class="topbar-stats">
+      <div class="stat new"><div class="stat-num" id="statNew">0</div><div class="stat-label">New</div></div>
+      <div class="stat making"><div class="stat-num" id="statMaking">0</div><div class="stat-label">Making</div></div>
+      <div class="stat done"><div class="stat-num" id="statDone">0</div><div class="stat-label">Done Today</div></div>
+    </div>
+  </header>
+
+  <div class="columns">
+    <div class="col col-new">
+      <div class="col-header"><span class="col-dot"></span>New Orders</div>
+      <div class="cards-wrap" id="colNew"></div>
+    </div>
+    <div class="col col-making">
+      <div class="col-header"><span class="col-dot"></span>Making Now</div>
+      <div class="cards-wrap" id="colMaking"></div>
+    </div>
+    <div class="col col-done">
+      <div class="col-header"><span class="col-dot"></span>Done Today</div>
+      <div class="cards-wrap" id="colDone"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/kitchen.js"></script>
+</body>
+</html>
