@@ -450,3 +450,25 @@ input { font-family: inherit; }
   background: white; border-radius: 50%; font-size: 14px; line-height: 1;
 }
 .summary-empty { padding: 12px 0; color: var(--muted); font-style: italic; }
+
+/* ── Pickup time ────────────────────────────────────── */
+.pickup-section { background: var(--dark); color: white; padding: 18px 22px; }
+.pickup-tag { font-family: var(--font-cond); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); font-weight: 700; margin-bottom: 10px; }
+.pickup-opts { display: flex; gap: 8px; }
+.pickup-opt {
+  flex: 1; background: rgba(255,255,255,0.07); color: white;
+  border: 1.5px solid transparent; padding: 12px 8px;
+  font-family: var(--font-cond); font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px; border-radius: 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  cursor: pointer; transition: background 0.15s;
+}
+.pickup-opt span { font-size: 10px; font-weight: 600; opacity: 0.7; letter-spacing: 0.5px; }
+.pickup-opt.selected { background: var(--amber); color: var(--dark); border-color: var(--amber); }
+.pickup-opt.selected span { opacity: 0.85; }
+.pickup-summary { margin-top: 10px; font-family: var(--font-cond); font-size: 12px; color: var(--amber); letter-spacing: 1px; text-transform: uppercase; min-height: 14px; }
+#pickupCustom {
+  margin-top: 10px; padding: 10px 14px; border-radius: 8px;
+  background: white; color: var(--dark); border: none;
+  font-family: var(--font-body); font-size: 16px; width: 100%;
+}

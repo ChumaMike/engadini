@@ -45,6 +45,18 @@
     <div class="list-items" id="listItems"></div>
   </section>
 
+  <!-- Pickup time picker -->
+  <section class="pickup-section" id="pickupSection" style="display:none">
+    <div class="pickup-tag">Pickup time</div>
+    <div class="pickup-opts" id="pickupOpts">
+      <button class="pickup-opt selected" data-kind="now" onclick="setPickup('now')">Now <span>~15 min</span></button>
+      <button class="pickup-opt" data-kind="plus30" onclick="setPickup('plus30')">+30 min</button>
+      <button class="pickup-opt" data-kind="custom" onclick="openCustomPickup()">Pick a time</button>
+    </div>
+    <input type="time" id="pickupCustom" style="display:none">
+    <div class="pickup-summary" id="pickupSummary"></div>
+  </section>
+
   <div class="order-strip" id="orderStrip" style="display:none">
     <div class="strip-left">
       <div class="strip-count"><span id="stripCount">0</span> items in cart</div>

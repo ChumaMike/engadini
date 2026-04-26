@@ -340,6 +340,80 @@ document.getElementById('confirmBtn').addEventListener('click', async () => {
   }
 });
 
+// ── Pickup time ──────────────────────────────────────
+const pickupState = {
+  kind: 'now',
+  customISO: null
+};
+
+function pickupISO() {
+  const now = new Date();
+  if (pickupState.kind === 'now') {
+    return new Date(now.getTime() + 15 * 60 * 1000).toISOString();
+  }
+  if (pickupState.kind === 'plus30') {
+    return new Date(now.getTime() + 30 * 60 * 1000).toISOString();
+  }
+  return pickupState.customISO || new Date(now.getTime() + 15 * 60 * 1000).toISOString();
+}
+
+function pickupLabel() {
+  if (pickupState.kind === 'now')    return 'Pickup ~ ' + formatTime(pickupISO());
+  if (pickupState.kind === 'plus30') return 'Pickup ~ ' + formatTime(pickupISO());
+  return 'Pickup at ' + formatTime(pickupISO());
+}
+
+function formatTime(iso) {
+  const d = new Date(iso);
+  let h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, '0');
+  const suffix = h >= 12 ? 'pm' : 'am';
+  h = ((h + 11) % 12) + 1;
+  return `${h}:${m}${suffix}`;
+}
+
+window.setPickup = function(kind) {
+  pickupState.kind = kind;
+  document.querySelectorAll('.pickup-opt').forEach(b => b.classList.toggle('selected', b.dataset.kind === kind));
+  document.getElementById('pickupCustom').style.display = kind === 'custom' ? 'block' : 'none';
+  document.getElementById('pickupSummary').textContent = pickupLabel();
+};
+
+window.openCustomPickup = function() {
+  setPickup('custom');
+  const input = document.getElementById('pickupCustom');
+  const d = new Date(Date.now() + 30 * 60 * 1000);
+  input.value = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  pickupState.customISO = updateCustomISO(input.value);
+  document.getElementById('pickupSummary').textContent = pickupLabel();
+  input.focus();
+};
+
+function updateCustomISO(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  if (d < new Date()) d.setDate(d.getDate() + 1);
+  return d.toISOString();
+}
+
+document.getElementById('pickupCustom').addEventListener('change', e => {
+  pickupState.customISO = updateCustomISO(e.target.value);
+  document.getElementById('pickupSummary').textContent = pickupLabel();
+});
+
+function showPickupIfCart({ count }) {
+  document.getElementById('pickupSection').style.display = count > 0 ? 'block' : 'none';
+  if (count > 0 && !document.getElementById('pickupSummary').textContent) {
+    document.getElementById('pickupSummary').textContent = pickupLabel();
+  }
+}
+cartSubscribe(showPickupIfCart);
+
+window.getPickup = function() {
+  return { kind: pickupState.kind, iso_time: pickupISO() };
+};
+
 // ── Boot ─────────────────────────────────────────────
 updateOpenStatus();
 setInterval(updateOpenStatus, 60_000);
