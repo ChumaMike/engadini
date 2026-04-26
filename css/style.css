@@ -501,6 +501,28 @@ input { font-family: inherit; }
 }
 .order-again-btn:active { transform: scale(0.97); }
 
+/* ── Reviews ────────────────────────────────────────── */
+.reviews-section { background: var(--cream-mid); padding: 32px 22px 28px; }
+.reviews-tag { font-family: var(--font-cond); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--primary); font-weight: 700; }
+.reviews-headline {
+  font-family: var(--font-serif); font-style: italic; font-weight: 900;
+  font-size: 28px; color: var(--dark); line-height: 1.05; margin: 8px 0 18px;
+  letter-spacing: -0.5px;
+}
+.reviews-cards { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.reviews-cards::-webkit-scrollbar { display: none; }
+.review-card {
+  min-width: 240px; max-width: 240px;
+  background: white; padding: 16px 18px; border-radius: 12px;
+  flex-shrink: 0; box-shadow: 0 2px 10px rgba(20,17,14,0.05);
+}
+.review-stars { color: var(--amber); font-size: 14px; letter-spacing: 1px; }
+.review-text {
+  font-family: var(--font-serif); font-size: 14px; line-height: 1.5;
+  color: var(--text); margin: 10px 0; font-style: italic;
+}
+.review-author { font-family: var(--font-cond); font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
 /* ── Pickup time ────────────────────────────────────── */
 .pickup-section { background: var(--dark); color: white; padding: 18px 22px; }
 .pickup-tag { font-family: var(--font-cond); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); font-weight: 700; margin-bottom: 10px; }

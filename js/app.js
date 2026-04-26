@@ -2,6 +2,7 @@ import { MENU, CATEGORIES, getByCategory } from './menu.js';
 import { addItem, setQty, getCount, getTotal, getItems, isEmpty, clearCart, subscribe as cartSubscribe } from './cart.js';
 import { submitOrder } from './orders.js';
 import { saveLastOrder, getLastOrder } from './lastOrder.js';
+import { REVIEWS, REVIEWS_HEADLINE } from './reviews.js';
 
 // ── Open/Closed status ──────────────────────────────
 const OPEN_HOUR = 7.5;   // 7:30
@@ -467,9 +468,24 @@ window.getPickup = function() {
   return { kind: pickupState.kind, iso_time: pickupISO() };
 };
 
+function renderReviews() {
+  const headlineEl = document.getElementById('reviewsHeadline');
+  if (headlineEl && REVIEWS_HEADLINE) headlineEl.textContent = REVIEWS_HEADLINE;
+  const cardsEl = document.getElementById('reviewsCards');
+  if (!cardsEl) return;
+  cardsEl.innerHTML = REVIEWS.map(r => `
+    <div class="review-card">
+      <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
+      <p class="review-text">"${r.text}"</p>
+      <div class="review-author">— ${r.author}</div>
+    </div>
+  `).join('');
+}
+
 // ── Boot ─────────────────────────────────────────────
 updateOpenStatus();
 setInterval(updateOpenStatus, 60_000);
 cartSubscribe(updateCartUI);
 renderTabs();
 renderMenu();
+renderReviews();
