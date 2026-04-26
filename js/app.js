@@ -95,14 +95,13 @@ function renderMenu() {
   if (list.length > 0) {
     dividerEl.style.display = featured.length > 0 ? 'block' : 'none';
     listEl.innerHTML = list.map(item => `
-      <div class="list-item">
-        <div class="list-thumb"
-             style="background:${thumbBg(item.category)}">
+      <div class="list-item" onclick="handleItemTap('${item.id}')">
+        <div class="list-thumb">
           ${item.image
             ? `<img src="/assets/food/${item.image}" alt="${item.name}" loading="lazy"
                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-               <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:26px">${item.emoji}</span>`
-            : `<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:26px">${item.emoji}</span>`}
+               <span class="list-thumb-fallback" style="display:none;background:${thumbBg(item.category)}">${item.emoji}</span>`
+            : `<span class="list-thumb-fallback" style="background:${thumbBg(item.category)}">${item.emoji}</span>`}
         </div>
         <div class="list-info">
           <div class="list-name">${item.name}</div>
@@ -110,7 +109,7 @@ function renderMenu() {
         </div>
         <div class="list-right">
           <div class="list-price"><small>R</small>${item.price}</div>
-          <button class="list-add" onclick="handleAdd('${item.id}')">+</button>
+          <button class="list-add" onclick="event.stopPropagation();handleAdd('${item.id}')">+</button>
         </div>
       </div>
     `).join('');
@@ -138,6 +137,11 @@ function updateCartUI({ count, total }) {
   strip.style.display = count > 0 ? 'flex' : 'none';
   document.getElementById('waFloat').classList.toggle('lifted', count > 0);
 }
+
+window.handleItemTap = function(itemId) {
+  // Replaced in Task 8 with modal opener
+  handleAdd(itemId);
+};
 
 window.handleAdd = function(itemId) {
   const item = MENU.find(i => i.id === itemId);
