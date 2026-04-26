@@ -66,17 +66,51 @@ function isTodaysOrder(timestamp) {
 }
 
 // ── Render ────────────────────────────────────────────
+function formatPickup(pickup) {
+  if (!pickup) return null;
+  if (pickup.kind === 'now')    return 'Pickup ~ ' + pickupClock(pickup.iso_time);
+  if (pickup.kind === 'plus30') return 'Pickup ~ ' + pickupClock(pickup.iso_time);
+  if (pickup.kind === 'custom') return 'Pickup at ' + pickupClock(pickup.iso_time);
+  return null;
+}
+
+function pickupClock(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  let h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, '0');
+  const suffix = h >= 12 ? 'pm' : 'am';
+  h = ((h + 11) % 12) + 1;
+  return `${h}:${m}${suffix}`;
+}
+
 function renderCard(order) {
   const urgent = isUrgent(order.created_at, order.status);
-  const itemsHtml = order.items.map(i =>
-    `<div class="order-item">
-      <div class="item-qty">${i.qty}×</div>
-      <div class="item-name">${i.name}</div>
-     </div>`
-  ).join('');
 
-  const noteHtml = order.note
-    ? `<div class="item-note">${order.note}</div>` : '';
+  const itemsHtml = order.items.map(i => {
+    const mods = Array.isArray(i.modifiers) ? i.modifiers : [];
+    const noteRow = i.note ? `<div class="item-note">${i.note}</div>` : '';
+    const modsRow = mods.length
+      ? `<div class="item-mods">${mods.map(m => {
+          const cls = m.startsWith('+ ') ? 'add' : (m.startsWith('no ') ? 'skip' : '');
+          return `<span class="item-mod ${cls}">${m}</span>`;
+        }).join('')}</div>`
+      : '';
+    return `
+      <div class="order-item">
+        <div class="item-qty">${i.qty}×</div>
+        <div class="item-name">${i.name}</div>
+      </div>
+      ${modsRow}
+      ${noteRow}`;
+  }).join('');
+
+  const orderNoteHtml = order.note
+    ? `<div class="item-note" style="padding-left:0">${order.note}</div>` : '';
+
+  const pickupBadge = order.pickup_time
+    ? `<div class="order-pickup">${formatPickup(order.pickup_time)}</div>`
+    : '';
 
   let actionLabel = '';
   if (order.status === 'new')    actionLabel = 'Start Making →';
@@ -90,7 +124,8 @@ function renderCard(order) {
         <div class="order-time ${urgent ? 'urgent' : ''}">${timeAgo(order.created_at)}</div>
       </div>
       <div class="order-customer">${order.customer}</div>
-      <div class="order-items">${itemsHtml}${noteHtml}</div>
+      ${pickupBadge}
+      <div class="order-items">${itemsHtml}${orderNoteHtml}</div>
       <div class="order-total">Total: <strong>R${order.total}</strong></div>
       <button class="action-btn" onclick="advanceOrder('${order.id}', '${order.status}')">
         ${actionLabel}

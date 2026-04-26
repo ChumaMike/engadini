@@ -1,15 +1,17 @@
 /* ── Kitchen Design Tokens ──────────────────────────── */
 :root {
   --k-bg:       #0f0a07;
-  --k-surface:  #1a0f0a;
+  --k-surface:  #14110e;
   --k-border:   #BF360C;
   --k-new:      #FF6B35;
   --k-making:   #FFB300;
   --k-done:     #4caf50;
   --k-amber:    #FFB300;
   --k-gold:     #FFCC80;
-  --k-text:     rgba(255,255,255,0.9);
-  --k-muted:    rgba(255,255,255,0.35);
+  --k-text:     rgba(255,255,255,0.92);
+  --k-muted:    rgba(255,255,255,0.38);
+  --k-chip-bg:  rgba(255,179,0,0.14);
+  --k-chip-fg:  #FFD180;
   --font-cond:  'Barlow Condensed', 'Arial Narrow', sans-serif;
   --font-serif: 'Fraunces', 'Playfair Display', Georgia, serif;
   --font-body:  'Barlow', Arial, sans-serif;
@@ -124,3 +126,25 @@ body { background: var(--k-bg); font-family: var(--font-body); color: var(--k-te
 .col-making .action-btn { background: var(--k-done); color: white; }
 .col-done .action-btn   { background: rgba(255,255,255,0.07); color: var(--k-muted); }
 .action-btn:hover { opacity: 0.9; }
+
+/* Pickup-time badge on order cards */
+.order-pickup {
+  display: inline-block; margin-top: 4px;
+  font-family: var(--font-cond); font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1px;
+  background: var(--k-chip-bg); color: var(--k-chip-fg);
+  padding: 3px 10px; border-radius: 100px;
+}
+
+/* Per-item modifier chips */
+.item-mods {
+  display: flex; flex-wrap: wrap; gap: 4px; padding-left: 30px; margin-top: 2px;
+}
+.item-mod {
+  font-family: var(--font-cond); font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.65);
+  padding: 2px 8px; border-radius: 100px;
+}
+.item-mod.skip { background: rgba(255,107,53,0.18); color: #FFAB91; }
+.item-mod.add  { background: rgba(76,175,80,0.18); color: #A5D6A7; }
