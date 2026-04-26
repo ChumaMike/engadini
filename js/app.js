@@ -66,7 +66,7 @@ function renderMenu() {
   if (featured.length > 0) {
     featuredEl.style.display = 'flex';
     featuredEl.innerHTML = featured.map(item => `
-      <div class="featured-card">
+      <div class="featured-card" onclick="handleItemTap('${item.id}')">
         <div class="card-img">
           ${item.image
             ? `<img src="/assets/food/${item.image}" alt="${item.name}" loading="lazy"
@@ -83,7 +83,7 @@ function renderMenu() {
           <div class="card-desc">${item.desc}</div>
           <div class="card-footer">
             <div class="card-price"><small>R</small>${item.price}</div>
-            <button class="add-btn" onclick="handleAdd('${item.id}')">+</button>
+            <button class="add-btn" onclick="event.stopPropagation();handleAdd('${item.id}')">+</button>
           </div>
         </div>
       </div>
@@ -138,24 +138,139 @@ function updateCartUI({ count, total }) {
   document.getElementById('waFloat').classList.toggle('lifted', count > 0);
 }
 
+// ── Customisation modal ──────────────────────────────
+const modState = {
+  item: null,
+  modifiers: {},
+  qty: 1,
+  note: ''
+};
+
 window.handleItemTap = function(itemId) {
-  // Replaced in Task 8 with modal opener
-  handleAdd(itemId);
+  const item = MENU.find(i => i.id === itemId);
+  if (!item) return;
+  if (!item.modifiers || item.modifiers.length === 0) {
+    addItem(item);
+    return;
+  }
+  openModModal(item);
 };
 
 window.handleAdd = function(itemId) {
-  const item = MENU.find(i => i.id === itemId);
-  if (item) addItem(item);
+  // Same path as tapping the row — opens modal if modifiers exist
+  handleItemTap(itemId);
 };
+
+function openModModal(item) {
+  modState.item = item;
+  modState.qty = 1;
+  modState.note = '';
+  modState.modifiers = {};
+  item.modifiers.forEach(m => {
+    if (m.type === 'toggle') modState.modifiers[m.id] = m.defaultOn ? 'in' : 'skip';
+    if (m.type === 'extra')  modState.modifiers[m.id] = 'off';
+  });
+
+  const imgEl = document.getElementById('modImg');
+  imgEl.innerHTML = item.image
+    ? `<img src="/assets/food/${item.image}" alt="${item.name}">`
+    : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:64px">${item.emoji}</div>`;
+
+  document.getElementById('modTitle').textContent = item.name;
+  document.getElementById('modDesc').textContent = item.desc;
+  document.getElementById('modNote').value = '';
+  document.getElementById('modQty').textContent = '1';
+  renderModList();
+  renderModTotal();
+
+  document.getElementById('modOverlay').classList.add('open');
+  document.getElementById('modSheet').classList.add('open');
+}
+
+window.closeModModal = function() {
+  document.getElementById('modOverlay').classList.remove('open');
+  document.getElementById('modSheet').classList.remove('open');
+};
+
+function renderModList() {
+  const html = modState.item.modifiers.map(m => {
+    const current = modState.modifiers[m.id];
+    if (m.type === 'toggle') {
+      return `
+        <div class="mod-row">
+          <span class="mod-label">${m.name}</span>
+          <span class="mod-pill ${current === 'in' ? 'in' : 'skip'}"
+                onclick="modToggle('${m.id}','toggle')">
+            ${current === 'in' ? 'In' : 'Skip'}
+          </span>
+        </div>`;
+    } else {
+      const labelExtra = m.priceAdd ? ` (+R${m.priceAdd})` : '';
+      return `
+        <div class="mod-row">
+          <span class="mod-label">${m.name}${labelExtra}</span>
+          <span class="mod-pill ${current === 'add' ? 'add' : 'off'}"
+                onclick="modToggle('${m.id}','extra')">
+            ${current === 'add' ? 'Added' : 'Add'}
+          </span>
+        </div>`;
+    }
+  }).join('');
+  document.getElementById('modList').innerHTML = html;
+}
+
+window.modToggle = function(modId, type) {
+  const cur = modState.modifiers[modId];
+  if (type === 'toggle') {
+    modState.modifiers[modId] = cur === 'in' ? 'skip' : 'in';
+  } else {
+    modState.modifiers[modId] = cur === 'add' ? 'off' : 'add';
+  }
+  renderModList();
+  renderModTotal();
+};
+
+window.modStep = function(delta) {
+  modState.qty = Math.max(1, modState.qty + delta);
+  document.getElementById('modQty').textContent = modState.qty;
+  renderModTotal();
+};
+
+function renderModTotal() {
+  let unit = modState.item.price;
+  modState.item.modifiers.forEach(m => {
+    if (m.type === 'extra' && modState.modifiers[m.id] === 'add') unit += m.priceAdd || 0;
+  });
+  document.getElementById('modTotal').textContent = unit * modState.qty;
+}
+
+document.getElementById('modAddBtn').addEventListener('click', () => {
+  modState.note = document.getElementById('modNote').value;
+  addItem(modState.item, { ...modState.modifiers }, modState.note, modState.qty);
+  closeModModal();
+});
+
+function formatModifiersInline(line) {
+  if (!line.item.modifiers) return '';
+  const parts = [];
+  line.item.modifiers.forEach(m => {
+    const v = line.modifiers[m.id];
+    if (m.type === 'toggle' && v === 'skip') parts.push(`no ${m.name.toLowerCase()}`);
+    if (m.type === 'extra'  && v === 'add')  parts.push(`+ ${m.name.toLowerCase()}`);
+  });
+  return parts.join(', ');
+}
 
 // ── Bottom sheet ─────────────────────────────────────
 function openSheet() {
   const items = getItems();
   const total = getTotal();
 
-  const lines = items.map(e =>
-    `<div>${e.qty}× ${e.item.name} — R${e.item.price * e.qty}</div>`
-  ).join('');
+  const lines = items.map(line => {
+    const mods = formatModifiersInline(line);
+    const noteStr = line.note ? `<div class="summary-note">— ${line.note}</div>` : '';
+    return `<div>${line.qty}× ${line.item.name} — R${line.lineTotal}${mods ? `<div class="summary-mods">${mods}</div>` : ''}${noteStr}</div>`;
+  }).join('');
 
   document.getElementById('sheetSummary').innerHTML =
     lines + `<div class="summary-total">Total: R${total}.00</div>`;

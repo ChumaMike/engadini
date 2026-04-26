@@ -56,6 +56,31 @@
     </button>
   </div>
 
+  <!-- Item customisation modal -->
+  <div class="mod-overlay" id="modOverlay" onclick="closeModModal()"></div>
+  <div class="mod-sheet" id="modSheet">
+    <div class="mod-handle"></div>
+    <div class="mod-img" id="modImg"></div>
+    <div class="mod-body">
+      <h3 class="mod-title" id="modTitle"></h3>
+      <p class="mod-desc" id="modDesc"></p>
+      <div class="mod-list" id="modList"></div>
+      <div class="mod-row mod-qty-row">
+        <span class="mod-label">Quantity</span>
+        <div class="mod-stepper">
+          <button onclick="modStep(-1)" aria-label="Decrease">−</button>
+          <span id="modQty">1</span>
+          <button onclick="modStep(1)" aria-label="Increase">+</button>
+        </div>
+      </div>
+      <div class="mod-note-row">
+        <label for="modNote">Anything else? <span>(optional)</span></label>
+        <input type="text" id="modNote" placeholder="e.g. cut in half">
+      </div>
+      <button class="mod-add-btn" id="modAddBtn">Add to cart — R<span id="modTotal">0</span></button>
+    </div>
+  </div>
+
   <!-- Bottom sheet for order confirmation -->
   <div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet()"></div>
   <div class="bottom-sheet" id="bottomSheet">
