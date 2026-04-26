@@ -135,6 +135,15 @@
     </div>
   </footer>
 
+  <!-- "Order again" — shows when cart is empty and a recent order exists -->
+  <button class="order-again-btn" id="orderAgainBtn" style="display:none" onclick="recallLastOrder()">
+    <span class="order-again-icon">↻</span>
+    <span>
+      <strong>Order again</strong>
+      <small>Reload your last order</small>
+    </span>
+  </button>
+
   <!-- Floating WhatsApp chat button — must be outside any overflow:hidden container -->
   <a class="wa-float" id="waFloat" href="https://wa.me/27605872336" target="_blank" rel="noopener" aria-label="Chat with Engadini on WhatsApp">
     <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">

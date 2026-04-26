@@ -1,6 +1,7 @@
 import { MENU, CATEGORIES, getByCategory } from './menu.js';
 import { addItem, setQty, getCount, getTotal, getItems, isEmpty, clearCart, subscribe as cartSubscribe } from './cart.js';
 import { submitOrder } from './orders.js';
+import { saveLastOrder, getLastOrder } from './lastOrder.js';
 
 // ── Open/Closed status ──────────────────────────────
 const OPEN_HOUR = 7.5;   // 7:30
@@ -365,7 +366,32 @@ document.getElementById('confirmNewBtn').addEventListener('click', () => {
   closeSheet();
 });
 
-function saveLastOrder() { /* implemented in T13 */ }
+// ── Order again ──────────────────────────────────────
+function renderOrderAgain({ count }) {
+  const btn = document.getElementById('orderAgainBtn');
+  if (!btn) return;
+  const last = getLastOrder();
+  btn.style.display = (count === 0 && last) ? 'flex' : 'none';
+}
+
+window.recallLastOrder = function() {
+  const last = getLastOrder();
+  if (!last) return;
+  let added = 0;
+  last.lines.forEach(line => {
+    const item = MENU.find(i => i.id === line.itemId);
+    if (!item) return;
+    addItem(item, line.modifiers || {}, line.note || '', line.qty);
+    added += 1;
+  });
+  if (added > 0 && last.pickup) setPickup(last.pickup.kind);
+  setTimeout(() => {
+    if (typeof openSheet === 'function') openSheet();
+    else document.getElementById('waBtn').click();
+  }, 100);
+};
+
+cartSubscribe(renderOrderAgain);
 
 // ── Pickup time ──────────────────────────────────────
 const pickupState = {
