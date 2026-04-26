@@ -3,21 +3,30 @@ import { addItem, getCount, getTotal, getItems, isEmpty, clearCart, subscribe as
 import { submitOrder } from './orders.js';
 
 // ── Open/Closed status ──────────────────────────────
+const OPEN_HOUR = 7.5;   // 7:30
+const CLOSE_HOUR = 18;   // 18:00
+
 function isOpen() {
   const now = new Date();
-  const h = now.getHours();
-  const m = now.getMinutes();
-  const mins = h * 60 + m;
-  return mins >= 7 * 60 + 30 && mins < 18 * 60; // 7:30–18:00, all days
+  const mins = now.getHours() * 60 + now.getMinutes();
+  return mins >= OPEN_HOUR * 60 && mins < CLOSE_HOUR * 60;
+}
+
+function formatHour(h) {
+  const hour = Math.floor(h);
+  const m = Math.round((h - hour) * 60);
+  const suffix = hour >= 12 ? 'pm' : 'am';
+  const displayH = ((hour + 11) % 12) + 1;
+  return m === 0 ? `${displayH}${suffix}` : `${displayH}:${String(m).padStart(2,'0')}${suffix}`;
 }
 
 function updateOpenStatus() {
   const el = document.getElementById('navStatus');
   if (isOpen()) {
-    el.textContent = 'Open Now';
+    el.textContent = `Open · til ${formatHour(CLOSE_HOUR)}`;
     el.className = 'nav-status';
   } else {
-    el.textContent = 'Closed';
+    el.textContent = `Closed · opens ${formatHour(OPEN_HOUR)}`;
     el.className = 'nav-status closed';
   }
 }
