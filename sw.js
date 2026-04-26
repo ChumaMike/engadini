@@ -1,4 +1,4 @@
-const CACHE = 'engadini-v2';
+const CACHE = 'engadini-v3';
 const STATIC = [
   '/',
   '/index.html',
@@ -7,12 +7,19 @@ const STATIC = [
   '/js/cart.js',
   '/js/app.js',
   '/js/orders.js',
+  '/js/reviews.js',
+  '/js/lastOrder.js',
   '/assets/logo.png',
   '/assets/food/kota-1.jpg',
   '/assets/food/kota-2.jpg',
   '/assets/food/kota-3.jpg',
   '/assets/food/kota-4.jpg',
-  'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap'
+  '/assets/food/kota-5.jpg',
+  '/assets/food/kota-6.jpg',
+  '/assets/food/kota-7.jpg',
+  '/assets/food/kitchen-1.jpg',
+  '/assets/food/kitchen-2.jpg',
+  'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap'
 ];
 
 self.addEventListener('install', event => {
