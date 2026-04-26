@@ -11,7 +11,7 @@
   --k-text:     rgba(255,255,255,0.9);
   --k-muted:    rgba(255,255,255,0.35);
   --font-cond:  'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-serif: 'Fraunces', 'Playfair Display', Georgia, serif;
   --font-body:  'Barlow', Arial, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
