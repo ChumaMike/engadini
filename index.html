@@ -97,17 +97,33 @@
   <div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet()"></div>
   <div class="bottom-sheet" id="bottomSheet">
     <div class="sheet-handle"></div>
-    <h3 class="sheet-title">Almost done!</h3>
-    <div class="sheet-order-summary" id="sheetSummary"></div>
-    <div class="sheet-field">
-      <label for="customerName">Your name <span>(optional)</span></label>
-      <input type="text" id="customerName" placeholder="So we know who to call" autocomplete="given-name">
+
+    <!-- View 1: order details -->
+    <div class="sheet-view" id="sheetViewDetails">
+      <h3 class="sheet-title">Almost done!</h3>
+      <div class="sheet-order-summary" id="sheetSummary"></div>
+      <div class="sheet-field">
+        <label for="customerName">Your name <span>(optional)</span></label>
+        <input type="text" id="customerName" placeholder="So we know who to call" autocomplete="given-name">
+      </div>
+      <div class="sheet-field">
+        <label for="orderNote">Special notes <span>(optional)</span></label>
+        <input type="text" id="orderNote" placeholder="e.g. pack separately">
+      </div>
+      <button class="confirm-btn" id="confirmBtn">Confirm &amp; Send via WhatsApp</button>
     </div>
-    <div class="sheet-field">
-      <label for="orderNote">Special notes <span>(optional)</span></label>
-      <input type="text" id="orderNote" placeholder="e.g. no atchar on one kota">
+
+    <!-- View 2: confirmation -->
+    <div class="sheet-view" id="sheetViewConfirm" style="display:none">
+      <div class="confirm-tag">Order Sent</div>
+      <div class="confirm-num" id="confirmNum">#000</div>
+      <div class="confirm-msg">Sent to the kitchen. They'll reply on WhatsApp to confirm. Show this number when you collect.</div>
+      <div class="confirm-pickup" id="confirmPickup">Pickup ~ —</div>
+      <div class="confirm-actions">
+        <button class="confirm-secondary" id="confirmDoneBtn">Done</button>
+        <button class="confirm-primary" id="confirmNewBtn">New order</button>
+      </div>
     </div>
-    <button class="confirm-btn" id="confirmBtn">Confirm &amp; Send via WhatsApp</button>
   </div>
 
   <footer class="footer">

@@ -451,6 +451,33 @@ input { font-family: inherit; }
 }
 .summary-empty { padding: 12px 0; color: var(--muted); font-style: italic; }
 
+/* ── Confirmation view inside bottom sheet ──────────── */
+.sheet-view { padding: 16px 20px 32px; }
+.confirm-tag {
+  font-family: var(--font-cond); font-size: 11px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--primary); font-weight: 700; margin-bottom: 6px;
+}
+.confirm-num {
+  font-family: var(--font-serif); font-style: italic; font-weight: 900;
+  font-size: 56px; color: var(--dark); line-height: 1; letter-spacing: -2px;
+  margin-bottom: 16px;
+}
+.confirm-msg { font-size: 14px; color: var(--text); line-height: 1.55; margin-bottom: 14px; }
+.confirm-pickup {
+  font-family: var(--font-cond); font-weight: 800; font-size: 14px;
+  color: var(--dark); padding: 10px 14px; background: var(--cream-mid);
+  border-radius: 8px; margin-bottom: 18px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.confirm-actions { display: flex; gap: 10px; }
+.confirm-secondary, .confirm-primary {
+  flex: 1; padding: 14px; border: none; border-radius: 10px;
+  font-family: var(--font-cond); font-size: 14px; font-weight: 800;
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.confirm-secondary { background: var(--cream-mid); color: var(--dark); }
+.confirm-primary { background: var(--primary); color: white; }
+.confirm-primary:hover { background: var(--primary-lt); }
+
 /* ── Pickup time ────────────────────────────────────── */
 .pickup-section { background: var(--dark); color: white; padding: 18px 22px; }
 .pickup-tag { font-family: var(--font-cond); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); font-weight: 700; margin-bottom: 10px; }

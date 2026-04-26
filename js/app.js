@@ -265,10 +265,16 @@ window.cartSetQty = setQty;
 
 // ── Bottom sheet ─────────────────────────────────────
 function openSheet() {
+  resetSheetView();
   renderSheetSummary();
   document.getElementById('sheetOverlay').classList.add('open');
   document.getElementById('bottomSheet').classList.add('open');
   document.getElementById('customerName').focus();
+}
+
+function resetSheetView() {
+  document.getElementById('sheetViewDetails').style.display = 'block';
+  document.getElementById('sheetViewConfirm').style.display = 'none';
 }
 
 function renderSheetSummary() {
@@ -318,19 +324,25 @@ document.getElementById('confirmBtn').addEventListener('click', async () => {
   btn.textContent = 'Sending...';
 
   try {
-    const { whatsappUrl } = await submitOrder({
+    const result = await submitOrder({
       items: getItems(),
       total: getTotal(),
       customerName: document.getElementById('customerName').value,
-      note: document.getElementById('orderNote').value
+      note: document.getElementById('orderNote').value,
+      pickup: window.getPickup()
     });
 
-    clearCart();
-    window.closeSheet();
-    document.getElementById('customerName').value = '';
-    document.getElementById('orderNote').value = '';
+    saveLastOrder({
+      items: getItems(),
+      pickup: window.getPickup()
+    });
 
-    window.open(whatsappUrl, '_blank');
+    document.getElementById('confirmNum').textContent = result.orderRefDisplay;
+    document.getElementById('confirmPickup').textContent = `Pickup ~ ${result.pickupDisplay}`;
+    document.getElementById('sheetViewDetails').style.display = 'none';
+    document.getElementById('sheetViewConfirm').style.display = 'block';
+
+    window.open(result.whatsappUrl, '_blank');
   } catch (err) {
     console.error('Order failed:', err);
     alert('Could not send order. Please try calling us on 060 587 2336.');
@@ -339,6 +351,21 @@ document.getElementById('confirmBtn').addEventListener('click', async () => {
     btn.textContent = 'Confirm & Send via WhatsApp';
   }
 });
+
+document.getElementById('confirmDoneBtn').addEventListener('click', () => {
+  closeSheet();
+});
+
+document.getElementById('confirmNewBtn').addEventListener('click', () => {
+  clearCart();
+  document.getElementById('customerName').value = '';
+  document.getElementById('orderNote').value = '';
+  setPickup('now');
+  resetSheetView();
+  closeSheet();
+});
+
+function saveLastOrder() { /* implemented in T13 */ }
 
 // ── Pickup time ──────────────────────────────────────
 const pickupState = {
