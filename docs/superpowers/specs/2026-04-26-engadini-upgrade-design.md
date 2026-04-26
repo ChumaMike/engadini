@@ -16,7 +16,7 @@ Priorities, in order:
 ## Non-goals
 
 - Brand reinvention or rename (stays "Engadini").
-- Backend swap (Firebase Realtime DB stays).
+- Backend swap (Supabase stays — note: an earlier spec referenced Firebase, but the code already runs on Supabase via `supabase-config.js`).
 - Payments online (still WhatsApp deep-link → pay on collection).
 - Delivery (still pickup-only).
 - Admin/CMS for menu editing (menu stays in a JSON-shaped file in repo for now).
@@ -113,8 +113,8 @@ Selection is stored on the cart object and included in the WhatsApp message + Fi
 The bottom sheet becomes a two-step flow: **(1) order details** (name + final note + Confirm CTA) → **(2) confirmation**.
 
 After the user taps "Confirm & Send via WhatsApp" in step 1:
-1. Generate order ref `E-{counter}` where counter is incremented atomically in Firebase at `/counters/orders/{YYYY-MM-DD}` (using a `transaction()` for atomicity; falls back to a localStorage counter if Firebase write fails — best-effort, matching the existing pattern).
-2. Write order to Firebase with `orderRef`, `pickupTime`, modifiers.
+1. Reuse the existing `supabase.rpc('next_order_number', { p_date: today })` call (already in `js/orders.js`) to get the next order number. Display format: `#NNN` (zero-padded to 3 digits, matching the kitchen screen's existing format). If the RPC fails, fall back to a localStorage counter scoped to today's date — best-effort, matching the existing posture.
+2. Write order to Supabase `orders` table with the new `pickup_time` and per-line `modifiers` fields (in addition to the existing payload).
 3. Open the WhatsApp deep-link (existing flow).
 4. Swap the sheet content (no close/reopen — same sheet, new view) to:
    - Big order # (`E-1247`)
@@ -156,49 +156,59 @@ Each item gains `image` and (optionally) `modifiers`:
 
 Items without `modifiers` skip the modal and add to cart with quantity 1 directly (existing behaviour).
 
-### Firebase order payload
+### Supabase order payload
 
-Adds three fields to the existing payload:
+Adds two fields to the existing payload (snake_case to match the table convention):
 
 ```js
 {
   // existing
-  items: [...],          // each item now carries modifiers + per-line total
+  id: '<timestamp>',
+  order_num: 42,                  // already server-generated via RPC
+  customer: 'Thabo',
+  items: [                        // each item now carries modifiers + per-line total
+    { name: 'Full Loaded Kota', qty: 2, price: 50, modifiers: { atchar: 'skip', extraCheese: 'add' } }
+  ],
   total: 100,
-  customerName: '...',
-  note: '...',
+  note: '',
   status: 'new',
-  createdAt: ...,
+  created_at: 1714123456789,
   // new
-  orderRef: 'E-1247',
-  pickupTime: { kind: 'now' | '+30' | 'custom', isoTime: '2026-04-26T15:42:00+02:00' }
+  pickup_time: { kind: 'now' | 'plus30' | 'custom', iso_time: '2026-04-26T15:42:00+02:00' },
+  // 'modifiers' lives inside each items[] entry (above), not at the order root
 }
 ```
+
+The order number stays as `order_num` (existing field). The user-facing display is `#042` (zero-padded), matching the kitchen screen.
 
 ### WhatsApp message format (updated)
 
 ```
-*Engadini Order #E-1247*
-Pickup: 3:42 pm
+Hi Engadini! I'd like to order:
 
-• 2× Full Loaded Kota
+2× Full Loaded Kota — R100
    – no atchar
-   – +extra cheese
-• 1× Boerie Spatlo
+   – + extra cheese
+1× Boerie Spatlo — R55
 
-Total: R145
+Total: R155
+Pickup: 3:42 pm
 Name: Thabo
 Note: please pack separately
+
+Order #042
 ```
+
+(Same general shape as the current message — pickup line and modifier sub-lines added; order number stays at the bottom where the kitchen already looks for it.)
 
 ### Kitchen screen (`kitchen.html` + `js/kitchen.js`)
 
 Order cards display:
-- `orderRef` prominently (call-out number)
-- `pickupTime` (badge: "Now" / "+30" / "3:42pm")
-- Per-item modifier state (small chips under each item: "no atchar", "+ cheese")
+- `order_num` prominently (already does — keep)
+- `pickup_time` (new badge: "Now" / "+30" / "3:42pm")
+- Per-item modifier state (new small chips under each item: "no atchar", "+ cheese")
 
-Palette refreshed to match the new tokens. No structural change to the Kanban (new / preparing / ready / done) — already works.
+Palette refreshed to match the new tokens. No structural change to the Kanban (new / making / done — three columns, matching the current implementation; the four-state version mentioned in the prior PWA spec was never built).
 
 ## Files affected
 
@@ -209,7 +219,7 @@ Palette refreshed to match the new tokens. No structural change to the Kanban (n
 | `js/app.js` | Wire up modifier modal, pickup picker, "order again", confirmation screen flow. |
 | `js/menu.js` | Add `image` + `modifiers` to each item. |
 | `js/cart.js` | Support modifier state + qty stepper + per-line totals. |
-| `js/orders.js` | Order ref generation (Firebase `transaction()` on `/counters/orders/{date}` with localStorage fallback); updated payload + WA message format. |
+| `js/orders.js` | Updated payload (`pickup_time`, per-item `modifiers`); updated WA message format with pickup line + modifier sub-lines; localStorage fallback if `next_order_number` RPC fails. (Order number generation itself already exists.) |
 | `js/kitchen.js` | Render `orderRef`, `pickupTime`, modifier chips. |
 | `css/kitchen.css` | Palette refresh to match new tokens. |
 | `assets/food/kota-1..7.jpg` | Already in repo — wire into menu mapping. |
@@ -232,7 +242,7 @@ The "Our Story" CTA in the hero stays hidden behind a simple flag until story co
 - **Modifier modal on small screens:** sheet is full-height-minus-32px, scrollable; CTA stays pinned at bottom.
 - **Pickup time outside hours:** "Pick a time" picker is constrained to today's open hours; if past close, default switches to "Tomorrow opening".
 - **Closed shop:** existing `nav-status.closed` style stays. Pickup picker becomes "Tomorrow ~ 7:30am" only.
-- **Firebase write failure:** order ref still generated locally (localStorage counter), confirmation screen still shows, WhatsApp deep-link still fires. Same best-effort posture as today.
+- **Supabase RPC / write failure:** order number falls back to a localStorage daily counter, confirmation screen still shows the local number, WhatsApp deep-link still fires. Same best-effort posture as today.
 - **Photos missing:** graceful fallback to current emoji + cream background; no broken image icons.
 - **PWA cache:** `sw.js` already lists assets; new font (Fraunces) loaded from Google Fonts (cached by browser, not service worker — matches current Playfair pattern).
 - **"Order again" with stale prices:** when reloading the previous cart, re-resolve every item's current price from `menu.js`. If an item no longer exists, drop it silently.
@@ -242,7 +252,7 @@ The "Our Story" CTA in the hero stays hidden behind a simple flag until story co
 - Story / "About Engadini" section — needs owner copy.
 - Press / awards strip (option F) — none confirmed yet.
 - Multi-store, account login, scheduled orders >1 day out, loyalty points.
-- Server-side order ref generation across multiple devices (current Firebase `transaction()` is fine for a single shop with low concurrency).
+- Server-side order ref generation across multiple devices (current Supabase RPC is fine for a single shop with low concurrency).
 
 ## Acceptance
 
