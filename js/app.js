@@ -1,5 +1,5 @@
 import { MENU, CATEGORIES, getByCategory } from './menu.js';
-import { addItem, getCount, getTotal, getItems, isEmpty, clearCart, subscribe as cartSubscribe } from './cart.js';
+import { addItem, setQty, getCount, getTotal, getItems, isEmpty, clearCart, subscribe as cartSubscribe } from './cart.js';
 import { submitOrder } from './orders.js';
 
 // ── Open/Closed status ──────────────────────────────
@@ -261,24 +261,49 @@ function formatModifiersInline(line) {
   return parts.join(', ');
 }
 
+window.cartSetQty = setQty;
+
 // ── Bottom sheet ─────────────────────────────────────
 function openSheet() {
+  renderSheetSummary();
+  document.getElementById('sheetOverlay').classList.add('open');
+  document.getElementById('bottomSheet').classList.add('open');
+  document.getElementById('customerName').focus();
+}
+
+function renderSheetSummary() {
   const items = getItems();
   const total = getTotal();
 
   const lines = items.map(line => {
     const mods = formatModifiersInline(line);
     const noteStr = line.note ? `<div class="summary-note">— ${line.note}</div>` : '';
-    return `<div>${line.qty}× ${line.item.name} — R${line.lineTotal}${mods ? `<div class="summary-mods">${mods}</div>` : ''}${noteStr}</div>`;
+    return `
+      <div class="summary-line">
+        <div class="summary-line-top">
+          <span class="summary-line-name">${line.item.name}</span>
+          <span class="summary-line-price">R${line.lineTotal}</span>
+        </div>
+        ${mods ? `<div class="summary-mods">${mods}</div>` : ''}
+        ${noteStr}
+        <div class="summary-line-stepper">
+          <button onclick="cartSetQty('${line.key}', ${line.qty - 1})" aria-label="Decrease">−</button>
+          <span>${line.qty}</span>
+          <button onclick="cartSetQty('${line.key}', ${line.qty + 1})" aria-label="Increase">+</button>
+        </div>
+      </div>`;
   }).join('');
 
   document.getElementById('sheetSummary').innerHTML =
-    lines + `<div class="summary-total">Total: R${total}.00</div>`;
-
-  document.getElementById('sheetOverlay').classList.add('open');
-  document.getElementById('bottomSheet').classList.add('open');
-  document.getElementById('customerName').focus();
+    (items.length ? lines : '<div class="summary-empty">Cart is empty</div>') +
+    `<div class="summary-total">Total: R${total}.00</div>`;
 }
+
+cartSubscribe(() => {
+  if (document.getElementById('bottomSheet').classList.contains('open')) {
+    renderSheetSummary();
+  }
+});
 
 window.closeSheet = function() {
   document.getElementById('sheetOverlay').classList.remove('open');

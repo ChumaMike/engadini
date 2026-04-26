@@ -438,3 +438,15 @@ input { font-family: inherit; }
 
 .summary-mods { font-size: 12px; color: var(--muted); padding-left: 10px; }
 .summary-note { font-size: 12px; color: var(--muted); padding-left: 10px; font-style: italic; }
+
+.summary-line { padding: 12px 0; border-bottom: 1px solid var(--cream-drk); }
+.summary-line:last-of-type { border-bottom: none; }
+.summary-line-top { display: flex; justify-content: space-between; align-items: baseline; }
+.summary-line-name { font-family: var(--font-cond); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text); }
+.summary-line-price { font-family: var(--font-cond); font-weight: 900; color: var(--primary); font-size: 16px; }
+.summary-line-stepper { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-family: var(--font-cond); font-weight: 800; font-size: 15px; color: var(--text); }
+.summary-line-stepper button {
+  width: 26px; height: 26px; border: 1.5px solid var(--dark);
+  background: white; border-radius: 50%; font-size: 14px; line-height: 1;
+}
+.summary-empty { padding: 12px 0; color: var(--muted); font-style: italic; }
