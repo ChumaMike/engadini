@@ -138,39 +138,44 @@ input { font-family: inherit; }
 .featured-scroll::-webkit-scrollbar { display: none; }
 
 .featured-card {
-  background: white; border-radius: 14px;
-  min-width: 170px; max-width: 170px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  background: var(--dark); color: white; border-radius: 14px;
+  min-width: 220px; max-width: 220px;
+  box-shadow: 0 4px 16px rgba(20,17,14,0.18);
   overflow: hidden; flex-shrink: 0;
+  cursor: pointer; transition: transform 0.15s;
 }
+.featured-card:active { transform: scale(0.98); }
 .card-img {
-  width: 100%; height: 120px;
+  width: 100%; height: 170px;
   overflow: hidden; position: relative;
 }
-.card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card-img img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: contrast(1.05) saturate(0.95);
+}
 .card-img-fallback {
   width: 100%; height: 100%;
-  display: flex; align-items: center; justify-content: center; font-size: 44px;
+  display: flex; align-items: center; justify-content: center; font-size: 50px;
 }
-.card-body { padding: 10px 12px 12px; }
+.card-body { padding: 12px 14px 14px; }
 .card-name {
   font-family: var(--font-cond); font-size: 15px; font-weight: 800;
   text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.2;
 }
-.card-desc { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
-.card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.card-desc { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 4px; line-height: 1.4; }
+.card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
 .card-price {
-  font-family: var(--font-cond); font-size: 22px; font-weight: 900;
-  color: var(--primary); letter-spacing: -0.5px;
+  font-family: var(--font-cond); font-size: 24px; font-weight: 900;
+  color: var(--amber); letter-spacing: -0.5px; line-height: 1;
 }
-.card-price small { font-size: 13px; font-weight: 600; }
+.card-price small { font-size: 13px; font-weight: 600; color: rgba(255,179,0,0.7); }
 .add-btn {
-  background: var(--primary); color: white; border: none;
-  width: 30px; height: 30px; border-radius: 8px;
-  font-size: 20px; display: flex; align-items: center; justify-content: center;
+  background: var(--amber); color: var(--dark); border: none;
+  width: 32px; height: 32px; border-radius: 8px;
+  font-size: 22px; display: flex; align-items: center; justify-content: center;
   font-weight: 300; line-height: 1;
 }
-.add-btn:hover { background: var(--primary-lt); }
+.add-btn:hover { background: #FFA000; }
 .add-btn:active { transform: scale(0.92); }
 
 /* List items */
