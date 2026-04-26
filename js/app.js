@@ -127,6 +127,7 @@ function updateCartUI({ count, total }) {
   document.getElementById('stripTotal').textContent = total;
   const strip = document.getElementById('orderStrip');
   strip.style.display = count > 0 ? 'flex' : 'none';
+  document.getElementById('waFloat').classList.toggle('lifted', count > 0);
 }
 
 window.handleAdd = function(itemId) {

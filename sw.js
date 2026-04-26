@@ -1,4 +1,4 @@
-const CACHE = 'engadini-v1';
+const CACHE = 'engadini-v2';
 const STATIC = [
   '/',
   '/index.html',

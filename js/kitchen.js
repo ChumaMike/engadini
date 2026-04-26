@@ -1,7 +1,4 @@
-import { db } from '../firebase-config.js';
-import {
-  ref, onValue, update
-} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+import { supabase } from '../supabase-config.js';
 
 const KITCHEN_PIN = '1234';
 
@@ -69,8 +66,8 @@ function isTodaysOrder(timestamp) {
 }
 
 // ── Render ────────────────────────────────────────────
-function renderCard(order, colClass) {
-  const urgent = isUrgent(order.createdAt, order.status);
+function renderCard(order) {
+  const urgent = isUrgent(order.created_at, order.status);
   const itemsHtml = order.items.map(i =>
     `<div class="order-item">
       <div class="item-qty">${i.qty}×</div>
@@ -89,8 +86,8 @@ function renderCard(order, colClass) {
   return `
     <div class="order-card" data-id="${order.id}">
       <div class="order-top">
-        <div class="order-num"><span>#</span>${String(order.orderNum).padStart(3,'0')}</div>
-        <div class="order-time ${urgent ? 'urgent' : ''}">${timeAgo(order.createdAt)}</div>
+        <div class="order-num"><span>#</span>${String(order.order_num).padStart(3,'0')}</div>
+        <div class="order-time ${urgent ? 'urgent' : ''}">${timeAgo(order.created_at)}</div>
       </div>
       <div class="order-customer">${order.customer}</div>
       <div class="order-items">${itemsHtml}${noteHtml}</div>
@@ -105,37 +102,56 @@ function renderCard(order, colClass) {
 // ── Advance order status ──────────────────────────────
 window.advanceOrder = async function(orderId, currentStatus) {
   const next = currentStatus === 'new' ? 'making' : 'done';
-  await update(ref(db, `orders/${orderId}`), { status: next });
+  const { error } = await supabase
+    .from('orders')
+    .update({ status: next })
+    .eq('id', orderId);
+  if (error) console.error('Status update failed:', error.message);
 };
 
-// ── Firebase listener ─────────────────────────────────
-function startKitchen() {
-  onValue(ref(db, 'orders'), (snapshot) => {
-    const data = snapshot.val() || {};
-    const orders = Object.values(data);
+// ── Render all orders ─────────────────────────────────
+function renderOrders(orders) {
+  const byAge = (a, b) => a.created_at - b.created_at;
 
-    const newOrders    = orders.filter(o => o.status === 'new');
-    const makingOrders = orders.filter(o => o.status === 'making');
-    const doneOrders   = orders.filter(o => o.status === 'done' && isTodaysOrder(o.createdAt));
+  const newOrders    = orders.filter(o => o.status === 'new').sort(byAge);
+  const makingOrders = orders.filter(o => o.status === 'making').sort(byAge);
+  const doneOrders   = orders
+    .filter(o => o.status === 'done' && isTodaysOrder(o.created_at))
+    .sort((a, b) => b.created_at - a.created_at);
 
-    const byAge = (a, b) => a.createdAt - b.createdAt;
-    newOrders.sort(byAge);
-    makingOrders.sort(byAge);
-    doneOrders.sort((a,b) => b.createdAt - a.createdAt);
+  document.getElementById('colNew').innerHTML =
+    newOrders.map(renderCard).join('') || emptyState('No new orders');
+  document.getElementById('colMaking').innerHTML =
+    makingOrders.map(renderCard).join('') || emptyState('Nothing cooking yet');
+  document.getElementById('colDone').innerHTML =
+    doneOrders.map(renderCard).join('') || emptyState('None done yet today');
 
-    document.getElementById('colNew').innerHTML =
-      newOrders.map(o => renderCard(o, 'col-new')).join('') || emptyState('No new orders');
+  document.getElementById('statNew').textContent    = newOrders.length;
+  document.getElementById('statMaking').textContent = makingOrders.length;
+  document.getElementById('statDone').textContent   = doneOrders.length;
+}
 
-    document.getElementById('colMaking').innerHTML =
-      makingOrders.map(o => renderCard(o, 'col-making')).join('') || emptyState('Nothing cooking yet');
+// ── Fetch all orders then subscribe to changes ────────
+async function startKitchen() {
+  // Initial load
+  const { data, error } = await supabase.from('orders').select('*');
+  if (error) {
+    console.error('Failed to load orders:', error.message);
+  } else {
+    renderOrders(data || []);
+  }
 
-    document.getElementById('colDone').innerHTML =
-      doneOrders.map(o => renderCard(o, 'col-done')).join('') || emptyState('None done yet today');
-
-    document.getElementById('statNew').textContent    = newOrders.length;
-    document.getElementById('statMaking').textContent = makingOrders.length;
-    document.getElementById('statDone').textContent   = doneOrders.length;
-  });
+  // Real-time: re-fetch on any change to the orders table
+  supabase.channel('orders-realtime')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'orders' },
+      async () => {
+        const { data: fresh } = await supabase.from('orders').select('*');
+        renderOrders(fresh || []);
+      }
+    )
+    .subscribe();
 }
 
 function emptyState(msg) {
