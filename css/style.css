@@ -523,6 +523,22 @@ input { font-family: inherit; }
 }
 .review-author { font-family: var(--font-cond); font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 
+/* ── Kitchen gallery ────────────────────────────────── */
+.kitchen-gallery { background: var(--dark); color: white; padding: 36px 22px 32px; }
+.kitchen-tag { font-family: var(--font-cond); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+.kitchen-headline {
+  font-family: var(--font-serif); font-style: italic; font-weight: 900;
+  font-size: 32px; line-height: 1.05; color: white; margin: 8px 0 20px;
+  letter-spacing: -0.5px;
+}
+.kitchen-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.kitchen-grid img {
+  width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px;
+  filter: contrast(1.05) saturate(0.9);
+  transition: transform 0.25s ease;
+}
+.kitchen-grid img:hover { transform: scale(1.02); }
+
 /* ── Pickup time ────────────────────────────────────── */
 .pickup-section { background: var(--dark); color: white; padding: 18px 22px; }
 .pickup-tag { font-family: var(--font-cond); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); font-weight: 700; margin-bottom: 10px; }
